@@ -1,0 +1,55 @@
+---
+name: Sync add-on versions
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply version advertisement (false = dry-run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-addon-versions-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    name: Dry-run add-on version sync
+    if: github.event_name == 'workflow_dispatch' && inputs.apply == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Plan version updates without applying
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: "true"
+        run: bash .github/scripts/sync-versions.sh
+
+  sync:
+    name: Advertise built add-on versions
+    if: (github.event_name == 'workflow_dispatch' && inputs.apply == true) || (github.event_name == 'schedule' && vars.AUTO_RELEASE_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Update version lines after GHCR images exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: "false"
+        run: bash .github/scripts/sync-versions.sh
