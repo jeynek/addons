@@ -1,17 +1,14 @@
 ---
-version: 1.8.1
+version: 2.2.0
 slug: dnsmasq
 name: Dnsmasq
 description: A simple DNS server
-url: https://github.com/home-assistant/addons/tree/master/dnsmasq
-advanced: true
+url: https://github.com/home-assistant/app-dnsmasq
 arch:
-  - armhf
-  - armv7
   - aarch64
   - amd64
-  - i386
-image: homeassistant/{arch}-addon-dnsmasq
+  - armv7
+image: ghcr.io/jeynek/armv7-addon-dnsmasq
 init: false
 options:
   defaults:
@@ -21,6 +18,8 @@ options:
   hosts: []
   services: []
   cnames: []
+  txts: []
+  ptrs: []
   log_queries: false
   cache_size: 150
 ports:
@@ -44,6 +43,12 @@ schema:
   cnames:
     - name: str
       target: str
+  txts:
+    - name: str
+      value: str
+  ptrs:
+    - ip: str
+      name: str
   log_queries: bool
   cache_size: int
 startup: system
