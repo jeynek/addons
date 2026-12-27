@@ -3,7 +3,7 @@ name: Sync add-on versions
 
 on:
   schedule:
-    - cron: "41 * * * *"
+    - cron: "41 4 * * *"
   workflow_dispatch:
     inputs:
       apply:
